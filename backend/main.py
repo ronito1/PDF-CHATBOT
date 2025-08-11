@@ -1,7 +1,6 @@
 import os
 import uuid
 import logging
-import config
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
@@ -26,7 +25,7 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-    "https://pdf-ai-swart.vercel.app",
+    "https://pdf-chat-bot-xi.vercel.app/",
     "http://localhost:3000"
     ],
     allow_credentials=True,

@@ -80,6 +80,5 @@ backend/uploaded_pdfs/
 
 # temporary files
 .temp/
-.vercel
 
 

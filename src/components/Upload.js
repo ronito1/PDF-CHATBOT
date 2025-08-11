@@ -1,64 +1,72 @@
 import React, { useState } from "react";
 import axios from "axios";
-import './Upload.css'; // Import CSS for styling
+import API_BASE_URL from "../config";
+import "./Upload.css";
 
 const Upload = ({ onFileUpload }) => {
     const [file, setFile] = useState(null);
+    const [uploading, setUploading] = useState(false);
+    const [error, setError] = useState("");
 
-    const handleFileChange = (event) => {
-        setFile(event.target.files[0]);
+    const handleFileChange = (e) => {
+        const selectedFile = e.target.files[0];
+        if (selectedFile && selectedFile.type === "application/pdf") {
+            setFile(selectedFile);
+            setError("");
+        } else {
+            setError("Please select a valid PDF file.");
+            setFile(null);
+        }
     };
 
     const handleUpload = async () => {
         if (!file) {
-            alert("Please select a file first!");
+            setError("Please select a file first.");
             return;
         }
 
-        const formData = new FormData();
-        formData.append("file", file);
+        setUploading(true);
+        setError("");
 
         try {
-            // Call the upload endpoint
-            const response = await axios.post("http://127.0.0.1:8000/upload-pdf/", formData, {
-                headers: { "Content-Type": "multipart/form-data" },
+            const formData = new FormData();
+            formData.append("file", file);
+
+            const response = await axios.post(`${API_BASE_URL}/upload-pdf/`, formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
             });
 
-            console.log("Upload response:", response.data); // Debug log
-            const { file_id, filename } = response.data;
-
-            if (file_id && filename) {
-                // Pass both `file_id` and `filename` to the parent component
-                onFileUpload({ file_id, filename });
-                alert("File uploaded successfully!");
-            } else {
-                throw new Error("Invalid response from the server.");
-            }
+            onFileUpload(response.data);
+            setFile(null);
+            // Reset file input
+            document.getElementById("file-input").value = "";
         } catch (error) {
-            console.error("Error uploading file:", error);
-            alert("Failed to upload the file. Please try again.");
+            console.error("Upload error:", error);
+            setError("Failed to upload file. Please try again.");
+        } finally {
+            setUploading(false);
         }
     };
 
     return (
         <div className="upload-container">
-            {/* File Input */}
-            <label htmlFor="file-input" className="file-input-label">
-                <span className="file-input-text">{file ? file.name : "Choose File"}</span>
-                <input
-                    id="file-input"
-                    type="file"
-                    accept=".pdf"
-                    onChange={handleFileChange}
-                    className="file-input"
-                    hidden // Hide the input to preserve the label's appearance
-                />
-            </label>
-
-            {/* Upload Button */}
-            <button className="upload-btn" onClick={handleUpload}>
-                + Upload PDF
+            <input
+                type="file"
+                id="file-input"
+                accept=".pdf"
+                onChange={handleFileChange}
+                className="file-input"
+            />
+            <button
+                onClick={handleUpload}
+                disabled={!file || uploading}
+                className="upload-button"
+            >
+                {uploading ? "Uploading..." : "Upload PDF"}
             </button>
+            {error && <p className="error-message">{error}</p>}
         </div>
     );
 };
