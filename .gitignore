@@ -41,6 +41,45 @@ logs/
 *.log
 debug.log
 
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite3
+*.log
+*.env
+*.venv/
+venv/
+ENV/
+env/
+.Python
+*.egg-info/
+*.egg
+*.bak
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VSCode
+.vscode/
+
+# PDF and uploads (if you don't want to push uploaded files)
+backend/uploaded_pdfs/
+
+# Other
+*.swp
+
 # temporary files
 .temp/
 .vercel
+
+
